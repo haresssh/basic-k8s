@@ -1,0 +1,34 @@
+# 1. The Deployment: Manages the Pods
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-deployment
+spec:
+  replicas: 2               # Start with 2 copies (Pods)
+  selector:
+    matchLabels:
+      app: hello-app
+  template:
+    metadata:
+      labels:
+        app: hello-app
+    spec:
+      containers:
+        - name: hello-container
+          image: nginxdemos/hello  # A simple web server that shows its own Pod ID
+          ports:
+            - containerPort: 80
+---
+# 2. The Service: The stable entry point
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-service
+spec:
+  type: ClusterIP           # Internal only (we will port-forward to access it)
+  selector:
+    app: hello-app          # Looks for pods labeled "hello-app"
+  ports:
+    - protocol: TCP
+      port: 80              # Service port
+      targetPort: 80        # Container port
